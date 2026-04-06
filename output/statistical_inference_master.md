@@ -573,3 +573,483 @@ $$
 
 ## Final note
 This document is designed to be self-sufficient for first-time learning and strong enough for top-rank exam performance when practiced with timed derivations.
+
+
+---
+
+## 8) Complete Solved Question Bank (all weekly sheets)
+
+This section gives full-step solutions for all identifiable exercises in repository sheets.
+
+### 8.1 Week 1 Exercises
+
+#### S-Q1 (Exercise 1.1): sigma-algebra properties
+Given sigma-algebra F:
+(a) Empty set in F: since Omega in F and complements closed, empty=Omega^c in F.
+(b) A,B in F => A union B in F: from closure under countable unions.
+(c) A intersection B in F: use De Morgan,
+$$
+A\cap B = (A^c \cup B^c)^c.
+$$
+(d) Countable intersections in F:
+$$
+\cap_n A_n = (\cup_n A_n^c)^c.
+$$
+(e) Set difference in F:
+$$
+A\setminus B = A\cap B^c.
+$$
+
+#### S-Q2 (Exercise 1.2): weighted sum of probability measures
+Let P= lambda1 P1 + lambda2 P2, lambda_i>=0.
+Necessity: if P is probability measure, P(Omega)=1:
+$$
+1=P(Omega)=lambda1 P1(Omega)+lambda2 P2(Omega)=lambda1+lambda2.
+$$
+Sufficiency: if lambda1+lambda2=1, nonnegativity and countable additivity inherit by linearity; total mass 1 holds.
+
+#### S-Q3 (Exercise 1.3): complements preserve independence
+Given A,B independent:
+$$
+P(A^c\cap B^c)=1-P(A\cup B)=1-P(A)-P(B)+P(A)P(B)
+=(1-P(A))(1-P(B))=P(A^c)P(B^c).
+$$
+So A^c and B^c independent.
+
+#### S-Q4 (Exercise 1.4): Monty Hall via Bayes
+Initially P(car behind A)=1/3, behind C (after host opens B with goat)=2/3 in aggregate.
+Formal Bayes confirms switching to C gives probability 2/3 of winning.
+Conclusion: switch.
+
+---
+
+### 8.2 Week 2 Exercises
+
+#### S-Q5 (2.1): derivative of CDF equals density
+For continuous density f:
+$$
+F_X(x)=\int_{-\infty}^x f(u)du
+$$
+By fundamental theorem of calculus, F'_X(x)=f(x).
+
+#### S-Q6 (2.2): heads count in two fair flips
+X in {0,1,2} with probabilities:
+- P(0)=1/4,
+- P(1)=1/2,
+- P(2)=1/4.
+CDF:
+- 0 for x<0,
+- 1/4 for 0<=x<1,
+- 3/4 for 1<=x<2,
+- 1 for x>=2.
+
+#### S-Q7 (2.3): cdf of X+=max(X,0)
+For x<0, F_{X+}(x)=0.
+For x>=0:
+$$
+F_{X+}(x)=P(X+<=x)=P(X<=x)=F_X(x).
+$$
+
+#### S-Q8 (2.4): Chebyshev inequality
+Apply Markov to Y=(X-EX)^2:
+$$
+P(|X-EX|>=t)=P(Y>=t^2) <= E[Y]/t^2 = Var(X)/t^2.
+$$
+
+#### S-Q9 (2.5): Exp(lambda)
+(a) Normalization:
+$$
+\int_0^\infty \lambda e^{-\lambda x}dx=1.
+$$
+(b) CDF:
+$$
+F(x)=0 (x<0),\quad 1-e^{-\lambda x} (x>=0).
+$$
+Mean:
+$$
+E[X]=1/\lambda.
+$$
+(c) MGF:
+$$
+M_X(t)=\int_0^\infty e^{tx}\lambda e^{-\lambda x}dx=\frac{\lambda}{\lambda-t},\quad t<\lambda.
+$$
+(d) nth moment from MGF derivatives:
+$$
+E[X^n]=n!/\lambda^n.
+$$
+(e)
+$$
+Var(X)=1/\lambda^2.
+$$
+
+---
+
+### 8.3 Week 3 Exercises
+
+#### S-Q10 (3.1): covariance properties
+(i)
+$$
+Cov(aX,bY)=ab Cov(X,Y).
+$$
+(ii) Independence implies E[XY]=E[X]E[Y], so Cov=0.
+(iii) Correlation bound follows from Cauchy-Schwarz:
+$$
+|Cov(X,Y)|<=sqrt{Var(X)Var(Y)} => |rho|<=1.
+$$
+
+#### S-Q11 (3.2): min of independent exponentials
+For z>=0:
+$$
+P(min(X1,X2)>z)=P(X1>z)P(X2>z)=e^{-\lambda_1 z}e^{-\lambda_2 z}=e^{-(\lambda_1+\lambda_2)z}.
+$$
+Thus min ~ Exp(lambda1+lambda2).
+
+#### S-Q12 (3.3): mgf of sum of independent RVs
+$$
+M_{\sum X_i}(t)=E[e^{t\sum X_i}] = E[\prod e^{tX_i}] = \prod E[e^{tX_i}] = \prod M_{X_i}(t).
+$$
+
+#### S-Q13 (3.4): sum of independent normals
+MGF product gives normal with added means and variances:
+$$
+X1+X2 ~ N(\mu_1+\mu_2, \sigma_1^2+\sigma_2^2).
+$$
+
+#### S-Q14 (3.5): variance of sum
+Expand:
+$$
+Var\left(\sum_i X_i\right)=E\left[(\sum_i (X_i-E[X_i]))^2\right]
+=\sum_i Var(X_i)+\sum_{i\ne j}Cov(X_i,X_j).
+$$
+If pairwise uncorrelated, covariance terms vanish.
+
+---
+
+### 8.4 Week 4 Exercises
+
+#### S-Q15 (4.1): convolution formula
+For independent continuous X,Y:
+$$
+F_{X+Y}(z)=\int P(Y<=z-x)f_X(x)dx = \int F_Y(z-x)f_X(x)dx.
+$$
+Differentiate in z (interchange justified) to get
+$$
+f_{X+Y}(z)=\int f_X(x)f_Y(z-x)dx.
+$$
+
+#### S-Q16 (4.2): normalized sample mean under normality
+If Xi iid N(mu,sigma^2), then Xbar_n is exactly N(mu,sigma^2/n), so
+$$
+Z_n=(Xbar_n-mu)/(sigma/\sqrt n) ~ N(0,1).
+$$
+
+#### S-Q17 (4.3): L1 convergence implies expectation convergence
+If X_n -> X in L1, then E|X_n-X|->0.
+Use
+$$
+|E[X_n]-E[X]|<=E|X_n-X|->0.
+$$
+
+#### S-Q18 (4.4): Poisson(1/n)
+(a) For eps>0,
+$$
+P(|X_n|>eps) <= P(X_n>=1)=1-e^{-1/n}->0,
+$$
+so X_n ->P 0.
+(b) Y_n=nX_n:
+$$
+P(|Y_n|>eps)=P(X_n>=1)=1-e^{-1/n}->0,
+$$
+so Y_n ->P 0 as well.
+Yet
+$$
+E|Y_n|=nE[X_n]=1,
+$$
+so not L1 to 0. Therefore convergence in probability does not imply L1 convergence.
+
+#### S-Q19 (4.5): Monte Carlo LLN
+U_i iid Uniform[0,1], bounded measurable f.
+Then f(U_i) iid integrable with mean int_0^1 f(x)dx.
+By strong LLN:
+$$
+\frac1n\sum_{i=1}^n f(U_i) -> a.s. \int_0^1 f(x)dx.
+$$
+
+---
+
+### 8.5 Week 5 Exercises
+
+#### S-Q20 (5.1): counterexample X_n d-> X does not imply X_n ->P X
+Let X be nondegenerate symmetric, and define:
+- X_{2n}=X,
+- X_{2n+1}=-X.
+Then each X_n has same distribution as X, so X_n d-> X.
+But
+$$
+P(|X_{2n+1}-X|>eps)=P(|-X-X|>eps)=P(2|X|>eps)
+$$
+not ->0 generally. So not convergence in probability.
+
+#### S-Q21 (5.2): gamma moments and Slutsky product
+Xi iid Gamma(alpha,beta).
+(a)
+$$
+E[X]=alpha/beta,\quad Var(X)=alpha/beta^2.
+$$
+(b) If Y_n ->P beta and Xbar_n ->P alpha/beta (LLN), then by continuous mapping/Slutsky:
+$$
+Y_n Xbar_n ->P alpha.
+$$
+
+#### S-Q22 (5.3): limit law of T_n with two Poisson samples
+Let Xbar_n and Ybar_n from independent Poi(lambda) samples.
+By joint CLT:
+$$
+\sqrt n (Xbar_n-Ybar_n) -> N(0,2lambda).
+$$
+Denominator sqrt(Xbar_n+Ybar_n)-> sqrt(2lambda) in probability.
+Hence
+$$
+T_n -> N(0,1).
+$$
+
+#### S-Q23 (5.4): n*min(X1..Xn) -> Exp(lambda)
+For y>=0:
+$$
+P(n min_i X_i > y)=P(min_i X_i > y/n)=[1-F(y/n)]^n.
+$$
+As y/n->0 and F'(0+)=lambda,
+$$
+F(y/n)=lambda y/n + o(1/n)
+$$
+so
+$$
+[1-lambda y/n+o(1/n)]^n -> e^{-lambda y}.
+$$
+Thus limit distribution Exp(lambda).
+
+---
+
+### 8.6 Week 8 Exercises
+
+#### S-Q24 (8.1): CI [Xbar +/- 1/sqrt(alpha n)] has level >=1-alpha
+Given E[X1]=theta, Var(X1)=1.
+Then Var(Xbar)=1/n.
+By Chebyshev:
+$$
+P(|Xbar-theta|>=1/\sqrt{alpha n}) <= \frac{1/n}{1/(alpha n)}=alpha.
+$$
+Hence coverage >= 1-alpha.
+
+#### S-Q25 (8.2): asymptotic CI from asymptotic normal estimator
+If (hat theta_n-theta)/sigma_n -> N(0,1), then
+$$
+P\left(-z_{1-alpha/2} <= \frac{hat\theta_n-\theta}{\sigma_n} <= z_{1-alpha/2}\right) -> 1-alpha.
+$$
+Equivalent interval:
+$$
+[hat\theta_n - sigma_n z_{1-alpha/2},\ hat\theta_n + sigma_n z_{1-alpha/2}].
+$$
+
+#### S-Q26 (8.3): Bernoulli MLE and CI
+(1) MLE:
+$$
+hat p = Xbar.
+$$
+(2) Asymptotic CI:
+$$
+hat p +/- z_{1-alpha/2} \sqrt{hat p(1-hat p)/n}.
+$$
+(3) Data {1,0,1,1,1,0,0,1,0}: n=9, hat p=5/9.
+Approx 95% CI:
+$$
+0.5556 +/- 1.96*\sqrt{0.5556*0.4444/9}
+=0.5556 +/- 0.3246
+$$
+=> [0.2310, 0.8802].
+
+#### S-Q27 (8.4): linear model MLE equals least squares
+Model Yi = x_i^T beta + eps_i, eps_i~N(0,sigma^2), sigma known.
+Log-lik:
+$$
+\ell(beta)=const - (1/(2sigma^2))\sum (Yi-x_i^T beta)^2.
+$$
+Maximizing ell equivalent to minimizing SSE, hence MLE=OLS estimator.
+Optional explicit formula (if X^TX invertible):
+$$
+hat beta=(X^TX)^{-1}X^TY.
+$$
+
+---
+
+### 8.7 Week 9 Exercises
+
+#### S-Q28 (Exercise 0) Bernoulli repeat
+Same as S-Q26.
+
+#### S-Q29 (9.1): Uniform[0,theta]
+Likelihood:
+$$
+L(theta)=theta^{-n} 1_{theta>=x_(n)}.
+$$
+So MLE is
+$$
+hat theta_n = X_(n).
+$$
+For t>=0:
+$$
+P(n(theta-hat\theta_n)<=t)=P(hat\theta_n >= theta-t/n)
+=1-P(all Xi < theta-t/n)
+$$
+$$
+=1-((theta-t/n)/theta)^n -> 1-e^{-t/theta}.
+$$
+Hence n(theta-hat theta_n) -> Exp(1/theta), non-normal asymptotic.
+
+#### S-Q30 (9.2): normal with unknown mu,sigma MLEs
+From log-likelihood, score equations give
+$$
+hat\mu = Xbar,
+\quad
+hat\sigma^2 = (1/n)\sum (Xi-Xbar)^2.
+$$
+Check Hessian at optimizer is negative definite to verify local maximum.
+
+#### S-Q31 (9.3): information identity
+Score S(theta;X)=d/dtheta log f(X;theta), E[S]=0.
+Differentiate E[S]=0 under regularity:
+$$
+0 = d/dtheta E[S] = E[dS/dtheta] + E[S^2].
+$$
+Thus
+$$
+Var(S)=E[S^2]= -E[dS/dtheta].
+$$
+
+---
+
+### 8.8 Week 10 Exercises
+
+#### S-Q32 (10.1.1): Fisher information for Exp(theta)
+For one X:
+$$
+\ell(theta)=\log theta - theta X,
+$$
+$$
+\ell'(theta)=1/theta - X,
+\quad
+\ell''(theta)=-1/theta^2.
+$$
+So
+$$
+I_1(theta)= -E[\ell''] = 1/theta^2,
+\quad I_n(theta)=n/theta^2.
+$$
+
+#### S-Q33 (10.1.2): asymptotic CI for theta using MLE
+MLE hat theta=1/Xbar.
+Asymptotic variance of hat theta: theta^2/n.
+Plug-in CI:
+$$
+hat theta +/- z_{1-alpha/2} (hat theta/\sqrt n).
+$$
+
+#### S-Q34 (10.1.3): CI for 1/theta via delta method
+Set g(theta)=1/theta, g'(theta)=-1/theta^2.
+If sqrt(n)(hat theta-theta)->N(0,theta^2), then
+$$
+sqrt(n)(g(hat theta)-g(theta))->N(0, (1/theta^4)*theta^2)=N(0,1/theta^2).
+$$
+Equivalent parameter is mean mu=1/theta, which can also be estimated directly by Xbar, yielding same asymptotic CI.
+
+#### S-Q35 (10.2 optional): Fisher information matrix in linear model
+From log-likelihood Hessian:
+$$
+-\partial^2 \ell / \partial beta \partial beta^T = (1/sigma^2)\sum x_i x_i^T,
+$$
+thus
+$$
+I_n(beta)= (1/sigma^2) X^TX.
+$$
+
+#### S-Q36 (10.3): one-sided vs two-sided tests
+Test 1:
+$$
+phi_1=1\{\sqrt n Xbar > sigma z_{1-alpha}\}
+$$
+has size alpha under H0:mu=0.
+Power:
+$$
+beta_1(mu)=1-\Phi(z_{1-alpha}-\sqrt n mu/sigma).
+$$
+Test 2:
+$$
+phi_2=1\{|\sqrt n Xbar| > sigma z_{1-alpha/2}\}
+$$
+Power:
+$$
+beta_2(mu)=1-\Phi(z_{1-alpha/2}-\sqrt n mu/sigma)+\Phi(-z_{1-alpha/2}-\sqrt n mu/sigma).
+$$
+For mu>0, beta_1(mu)>beta_2(mu) generally (one-sided test is more powerful in the directed alternative).
+
+---
+
+### 8.9 Week 11 Exercises
+
+#### S-Q37 (11.1): test inversion gives confidence set
+If phi(X)=1{T_n in R_alpha(theta0)} has size alpha, then acceptance event A(theta0)= {T_n notin R_alpha(theta0)}.
+Define
+$$
+C_n(X)=\{theta0: X in A(theta0)\}.
+$$
+Then
+$$
+P_theta(theta in C_n(X)) = P_theta(X in A(theta)) >= 1-alpha.
+$$
+Hence C_n is a (1-alpha) CI.
+
+#### S-Q38 (11.2): asymptotically most powerful test for Bernoulli p=1/2 vs p=1/5
+Likelihood ratio monotone in S_n=sum Xi; smaller S_n favors p=1/5.
+So reject H0 for S_n <= c_n.
+Choose c_n so asymptotic size under p=1/2 is alpha via CLT:
+$$
+\frac{S_n-n/2}{\sqrt{n/4}} <= z_alpha.
+$$
+This is asymptotic NP-optimal among size-alpha tests.
+
+#### S-Q39 (11.3): GLR for Exp(theta)
+Statistic given:
+$$
+T_n = 2n(Xbar theta0 -1) - 2n \log(Xbar theta0).
+$$
+By Wilks theorem, under H0,
+$$
+T_n -> chi^2_1,
+$$
+so rejection rule T_n >= chi^2_{1,1-alpha} has asymptotic size alpha.
+
+#### S-Q40 (11.4): one-sample t-test equivalent to GLR in normal model with unknown sigma
+For H0:mu=mu0 vs H1:mu!=mu0 with unknown sigma,
+GLR algebra simplifies to monotone function of
+$$
+|\sqrt n (Xbar-mu0)/S|.
+$$
+Therefore GLR rejects exactly when t-test rejects, so tests are equivalent and share same power function.
+
+---
+
+### 8.10 Examiner expectations and common mistakes
+
+**What examiners want**
+1. Correct model statement and parameter space.
+2. Full derivation steps (not just final formula).
+3. Correct asymptotic theorem usage and conditions.
+4. Clear final interpretation.
+
+**Frequent mistakes**
+- writing test statistic without null distribution,
+- mixing convergence modes,
+- dropping support constraints,
+- missing second-derivative/Hessian check in MLE problems.
+
+Use the above solved bank as your full-mark template.

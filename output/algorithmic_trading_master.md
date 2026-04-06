@@ -789,3 +789,229 @@ $$
 
 ## Final note
 This master document is designed to be self-sufficient for first-time learners and strong enough for top-rank exam performance when combined with timed problem-solving discipline.
+
+
+---
+
+## 8) Complete Handout Prompt Bank (fully explained)
+
+This section expands the explicit prompts and implied exam-style tasks from the handout into full-mark solutions.
+
+### AHFT-Q1. Bellman principle from first principles
+
+**Question.** Show how Bellman's principle gives a recursive equation for a finite-horizon sequential decision problem.
+
+**Step-by-step solution.**
+1. Define objective from time t:
+   $$
+   J_t(a_t,\ldots,a_{T-1}) = E\left[\sum_{s=t}^{T-1} r_s(X_s,a_s) + g(X_T) \mid X_t=x\right].
+   $$
+2. Split sum into first step and remaining steps:
+   $$
+   J_t = E[r_t(X_t,a_t) + \sum_{s=t+1}^{T-1} r_s(X_s,a_s) + g(X_T)\mid X_t=x].
+   $$
+3. For any chosen first action a, the best achievable continuation value is by definition V_{t+1}(X_{t+1}).
+4. Therefore,
+   $$
+   V_t(x)=\sup_{a\in A_t}\{r_t(x,a)+E[V_{t+1}(X_{t+1})\mid X_t=x,a_t=a]\}.
+   $$
+5. Terminal condition: V_T(x)=g(x).
+
+**Why this works.** The future is summarized by V_{t+1}; that is the compression principle of DP.
+
+---
+
+### AHFT-Q2. Coin-change recurrence proof (full)
+
+**Question.** Prove recurrence W(n,m)=W(n,m-1)+W(n-c_m,m).
+
+**Step-by-step solution.**
+1. Let S(n,m) be the set of all valid combinations making amount n using first m coin types.
+2. Partition S(n,m) into two disjoint subsets:
+   - A: combinations with zero coin m,
+   - B: combinations with at least one coin m.
+3. Count A: exactly W(n,m-1).
+4. For B: remove one coin m from each element of B. This gives a bijection to combinations making n-c_m with first m coin types, so |B|=W(n-c_m,m).
+5. Therefore |S(n,m)|=|A|+|B| and recurrence follows.
+
+**Boundary conditions (must be stated for full marks):**
+- W(0,m)=1,
+- W(n,0)=0 for n>0,
+- W(n,m)=0 for n<0.
+
+---
+
+### AHFT-Q3. Why naive recursion fails in interview coding
+
+**Question.** Explain why recursive Fibonacci implementation is poor and provide a corrected design.
+
+**Solution.**
+- Naive recursion recomputes same nodes repeatedly.
+- Time complexity grows exponentially.
+- DP memoization or bottom-up table removes duplicate work.
+- Complexity becomes O(n), memory O(1) with rolling variables.
+
+**Examiner expectation.** You must mention both correctness and complexity reduction.
+
+---
+
+### AHFT-Q4. Define finite quadratic variation precisely
+
+A continuous path x has finite QV along partitions (pi^n) if
+$$
+[x]_t = \lim_{n\to\infty} \sum_{t_i^n\le t} (x(t_i^n)-x(t_{i-1}^n))^2
+$$
+exists for each t and produces a continuous function of t.
+
+**Common mistake:** giving only symbol [x]_t without partition and limit.
+
+---
+
+### AHFT-Q5. Prove smooth paths have zero QV
+
+If x in C^1([0,T]), then for each increment, Delta x_i = x'(xi_i) Delta t_i.
+Hence
+$$
+\sum (\Delta x_i)^2 \le ||x'||_\infty^2 \sum (\Delta t_i)^2
+\le ||x'||_\infty^2 |\pi^n| \sum \Delta t_i
+= ||x'||_\infty^2 |\pi^n| T \to 0.
+$$
+Thus [x]_t=0.
+
+---
+
+### AHFT-Q6. Pathwise Ito expansion derivation skeleton
+
+1. Taylor:
+$$
+f(x_i)-f(x_{i-1}) = f'(x_{i-1})\Delta x_i + 0.5 f''(x_{i-1})(\Delta x_i)^2 + r_i.
+$$
+2. Sum over partition.
+3. First sum -> pathwise integral.
+4. Second sum -> integral against QV.
+5. Remainder -> 0 under C^2 regularity and mesh refinement.
+
+Final form:
+$$
+f(x_t)-f(x_0)=\int_0^t f'(x_{s-})dx_s + 0.5\int_0^t f''(x_{s-})d[x]_s.
+$$
+
+---
+
+### AHFT-Q7. Self-financing identity proof
+
+Portfolio value V_t = phi_t x_t + psi_t.
+Self-financing means all changes are from held risky position, so dV_t=phi_t dx_t.
+Integrate from 0 to t:
+$$
+V_t=V_0+\int_0^t phi_s dx_s.
+$$
+
+**Why crucial:** without this, reported trading performance can be artificially altered by cash injections.
+
+---
+
+### AHFT-Q8. Derive simplified Black-Scholes PDE
+
+Assume smooth V(t,x) and d[x]_t=sigma^2 x_t^2 dt.
+Ito:
+$$
+dV=(V_t+0.5 sigma^2 x^2 V_{xx})dt + V_x dx.
+$$
+Replication by self-financing requires dV = phi dx.
+Coefficient matching:
+- phi=V_x,
+- V_t + 0.5 sigma^2 x^2 V_{xx}=0.
+
+**Examiner expectation:** include both hedge ratio and PDE.
+
+---
+
+### AHFT-Q9. Drawdown definitions and interpretation
+
+- Running peak: V_t^*=max_{s<=t}V_s
+- Drawdown: D_t=V_t^*-V_t
+- Maximum drawdown over horizon T:
+  $$MDD_T=max_{s<=T}D_s.$$
+
+Interpretation:
+- D_t is current pain from past peak.
+- MDD is worst realized peak-to-trough loss.
+
+---
+
+### AHFT-Q10. Derive HJB from Bellman on [t,t+h]
+
+1. Bellman short-step:
+$$
+V(t,x)=\sup_a E\left[\int_t^{t+h} q(s,X_s,a_s)ds + V(t+h,X_{t+h})\mid X_t=x\right].
+$$
+2. Expand V(t+h,X_{t+h}) by Ito.
+3. Subtract V(t,x), divide by h.
+4. Take h->0.
+5. Obtain
+$$
+V_t + \sup_a\{q + mu V_x + 0.5 sigma^2 V_{xx}\}=0,
+$$
+with terminal condition V(T,x)=h(x).
+
+---
+
+### AHFT-Q11. Optimal liquidation setup (from handout)
+
+State/control:
+- inventory q_t,
+- speed a_t,
+- mid-price x_t,
+- execution price z_t.
+
+Dynamics:
+$$dq_t=-a_t dt,\quad q_T=0.$$
+Execution price model:
+$$z_t=x_t-A/2-f(a_t).$$
+Objective:
+$$
+\max_a E\left[\int_0^T z_t a_t dt\right].
+$$
+
+---
+
+### AHFT-Q12. Linear impact and TWAP benchmark
+
+Take f(a)=kappa a and zero drift benchmark in x_t.
+Hamiltonian term in a is concave quadratic, so first-order optimizer is linear in gradient/costate.
+Under standard benchmark assumptions plus terminal inventory constraint, optimal schedule is uniform:
+$$
+a_t^*=q_0/T.$$
+Hence
+$$
+q_t=q_0(1-t/T).
+$$
+
+This is TWAP.
+
+---
+
+### AHFT-Q13. Market making conceptual control model
+
+State includes inventory and possibly short-term alpha/queue state.
+Control includes bid and ask quotes and posted sizes.
+Objective decomposition:
+- spread capture gain,
+- inventory risk penalty,
+- adverse-selection penalty.
+
+This is mathematically parallel to execution control but with two-sided quoting decisions.
+
+---
+
+### AHFT-Q14. Full-mark answer checklist for this module
+
+For derivation questions, always include:
+1. definition of state/action/value,
+2. assumptions,
+3. equation derivation steps,
+4. final formula,
+5. one-line interpretation in finance language.
+
+Most lost marks come from skipping item 5.
