@@ -1,343 +1,278 @@
-# Master Roadmap - High-Performance Exam Preparation Plan
+# Master Roadmap - Exam Domination Plan (First-Time Learner to Gold Medal)
 
-> Scope: Algorithmic Trading & HFT + Bayesian Inference + Foundations of Statistical Inference
-> Goal: top-rank exam performance with mathematically rigorous understanding and exam-speed execution.
+> Modules covered:
+> 1) Foundations of Statistical Inference
+> 2) Bayesian Inference and Computation
+> 3) Algorithmic Trading and High Frequency Trading
 
----
-
-## 0) How to use this plan
-
-- Each day has four blocks:
-  1. **Theory build** (new concepts)
-  2. **Derivation drill** (write proofs/derivations from memory)
-  3. **Problem practice** (repo exercises/solutions)
-  4. **Recall & review** (active retrieval + error log)
-- Keep one notebook called **Mistake Bank**:
-  - Concept mistake
-  - Algebra mistake
-  - Interpretation mistake
-  - Time-management mistake
-- Every 3rd day: mini-mock (timed) + post-mortem.
+This roadmap is optimized for deep understanding + exam execution speed.
 
 ---
 
-## 1) Priority order (exam-first)
+## 0) How to use this plan correctly
 
-If your exam order differs, reorder blocks accordingly. Baseline priority from technical dependency:
-1. Foundations of Statistical Inference (FSI) - prerequisite math language
-2. Bayesian Inference and Computation (BIC) - builds on probability/inference
-3. Algorithmic Trading & HFT (AHFT) - combines stochastic calculus + control + microstructure
+Every study day has 4 mandatory blocks:
+1. **Concept build** (intuition first)
+2. **Derivation drill** (write math from memory)
+3. **Problem solving** (timed)
+4. **Error correction** (mistake bank)
 
----
-
-## 2) 35-Day Day-by-Day Plan (Intensive but realistic)
-
-## Phase I - Core Foundations (Days 1-10)
-
-### Day 1 (FSI)
-- Theory: probability spaces, sigma-algebras, measure basics, conditional probability.
-- Derivations: union/intersection identities, conditional manipulations.
-- Practice: Week1 exercise + solution cross-check.
-- Review: 30-min formula recall.
-
-### Day 2 (FSI)
-- Theory: random variables, measurability, distributions, expectation.
-- Derivations: \(E[g(X)]\) forms (discrete/continuous).
-- Practice: Week2 exercises 2.1-2.5.
-- Review: concept map (RV \(\to\) distribution \(\to\) expectation).
-
-### Day 3 (FSI)
-- Theory: moments, MGFs, standard distributions.
-- Derivations: MGF-based mean/variance extraction.
-- Practice: Week3 exercises.
-- Mini-mock 1 (45-60 min): closed-notes fundamentals.
-
-### Day 4 (FSI)
-- Theory: multivariate distributions, covariance, MVN basics.
-- Derivations: linear transform of Gaussian vectors.
-- Practice: Week3/4 relevant multivariate items.
-- Review: error log update.
-
-### Day 5 (FSI)
-- Theory: convergence concepts, LLN.
-- Derivations: convergence mode definitions and implications.
-- Practice: Week4 exercises (including Monte Carlo component).
-- Review: 20-question rapid oral self-test.
-
-### Day 6 (FSI)
-- Theory: CLT and convergence in distribution.
-- Derivations: standardization and asymptotic statements.
-- Practice: Week5 exercises.
-- Mini-mock 2: LLN/CLT + basic CI questions.
-
-### Day 7 (FSI)
-- Theory: point estimation, CI framework.
-- Derivations: asymptotic CI construction template.
-- Practice: Week8 exercise sections 1-2.
-- Review: formula card creation.
-
-### Day 8 (FSI)
-- Theory: MLE definitions + examples.
-- Derivations: full MLE from likelihood/log-likelihood/second derivative checks.
-- Practice: Week9 exercises and compare with solutions.
-- Review: mistake bank cleanup.
-
-### Day 9 (FSI)
-- Theory: Fisher information, asymptotic normality, delta method.
-- Derivations: compute \(I(\theta)\), apply delta method.
-- Practice: Week10 exercise/solution.
-- Mini-mock 3: MLE + Fisher + CI.
-
-### Day 10 (FSI)
-- Theory: hypothesis testing, NP lemma, LRT/GLRT.
-- Derivations: test statistic and rejection region design.
-- Practice: Week11 exercises + solutions.
-- Review: FSI summary consolidation.
+Never skip block 4.
+Your rank improvement depends on feedback loops, not raw hours.
 
 ---
 
-## Phase II - Bayesian Core Mastery (Days 11-23)
+## 1) Priority order by dependency
 
-### Day 11 (BIC)
-- Theory: Bayesian vs frequentist paradigm, Bayes theorem mechanics.
-- Derivations: posterior from priorxlikelihood and normalization logic.
-- Practice: `problems1 (1)`.
-- Review: create Bayesian notation sheet.
+Default dependency order:
+1. Statistical Inference foundations
+2. Bayesian Inference and Computation
+3. Algorithmic Trading and HFT
 
-### Day 12 (BIC)
-- Theory: exchangeability and de Finetti intuition.
-- Derivations: conditional probability and independence manipulations.
-- Practice: Chapter 1/lecture slides recap questions.
-- Review: 15-minute whiteboard explanation drill.
-
-### Day 13 (BIC)
-- Theory: Binomial-Beta conjugacy and posterior summaries.
-- Derivations: full algebra + MAP + credible interval forms.
-- Practice: `problems2_week2` Q1 + `solutions2_week2`.
-- Mini-mock 4: conjugate posterior derivations.
-
-### Day 14 (BIC)
-- Theory: Exponential-Gamma conjugacy.
-- Derivations: posterior + posterior predictive.
-- Practice: `week4&5` problems 1-2 and solutions.
-- Review: compare CI vs credible interval interpretations.
-
-### Day 15 (BIC)
-- Theory: Normal model conjugacy and prior sensitivity.
-- Derivations: complete-the-square derivation.
-- Practice: slide-based worked examples.
-- Review: concept flashcards.
-
-### Day 16 (BIC)
-- Theory: posterior predictive distributions.
-- Derivations: integral form and closed-form in conjugate cases.
-- Practice: predictive questions in week4&5 + 4bics-1 material.
-- Mini-mock 5: posterior predictive + interpretation.
-
-### Day 17 (BIC)
-- Theory: non-informative priors, Jeffreys prior, invariance.
-- Derivations: change-of-variable and Fisher info route.
-- Practice: non-informative exercises from week4&5 and slides.
-- Review: sensitivity checklist.
-
-### Day 18 (BIC)
-- Theory: inverse transform and rejection sampling.
-- Derivations: CDF inversion + acceptance probability.
-- Practice: `problems4_week3` + `solutions4_week3`.
-- Review: write pseudocode from memory.
-
-### Day 19 (BIC)
-- Theory: Markov chains, stationarity, ergodicity.
-- Derivations: detailed balance intuition and stationary checks.
-- Practice: `problems5_week7`.
-- Mini-mock 6: MC fundamentals + sampling methods.
-
-### Day 20 (BIC)
-- Theory: Metropolis-Hastings.
-- Derivations: acceptance ratio general and symmetric cases.
-- Practice: `problems5_week8` Q1-Q2 and solutions.
-- Review: tuning notes (step size/acceptance trade-off).
-
-### Day 21 (BIC)
-- Theory: Gibbs and Metropolis-within-Gibbs.
-- Derivations: full conditionals and Gibbs as MH special case.
-- Practice: `problems5_week9` + solutions.
-- Review: MCMC diagnostics checklist.
-
-### Day 22 (BIC)
-- Theory: data augmentation and missing data.
-- Derivations: observed vs complete likelihood; conditional steps.
-- Practice: `problems6_week10` + `solutions_week10`.
-- Mini-mock 7: design full MCMC for latent-variable model.
-
-### Day 23 (BIC)
-- Theory: Gaussian processes + ABC overview.
-- Derivations: covariance-function properties.
-- Practice: `problems6_week11`.
-- Review: Bayesian module formula sheet finalization.
+If your exam schedule differs, reorder final-phase emphasis accordingly.
 
 ---
 
-## Phase III - Algorithmic Trading & HFT Mastery (Days 24-30)
+## 2) 30-Day structured plan
 
-### Day 24 (AHFT)
-- Theory: module overview, motivation, quant interview skill requirements.
-- Derivations: Bellman principle from first principles.
-- Practice: DP examples (Fibonacci, coin change).
-- Review: code recurrence templates.
+## Phase A: Core probability and inference foundation (Days 1-10)
 
-### Day 25 (AHFT)
-- Theory: quadratic variation and pathwise setup.
-- Derivations: partition-based QV definitions and identities.
-- Practice: prove/interpret QV properties from notes.
-- Mini-mock 8: definitions + theorem statements.
+### Day 1
+- Probability spaces, sigma-algebras, events
+- Conditional probability and independence
+- Exercises: week1 set
+- Output: 1-page summary in your own words
 
-### Day 26 (AHFT)
-- Theory: pathwise calculus and Follmer integral.
-- Derivations: second-order expansion leading to Ito-type formula.
-- Practice: short proof reconstruction drills.
-- Review: notation cleaning.
+### Day 2
+- Random variables and distributions
+- Expectation and transformed expectation
+- Exercises: week2 foundational
+- Derivation drill: LOTUS and distribution function logic
 
-### Day 27 (AHFT)
-- Theory: self-financing and continuous-time PnL.
-- Derivations: replication and Black-Scholes PDE skeleton.
-- Practice: derive \(\phi=V_x\), PDE coefficient matching.
-- Mini-mock 9: full derivation timed.
+### Day 3
+- Moments and MGFs
+- Distribution identification
+- Exercises: week2/3 distribution tasks
+- Timed mini-test (45 min)
 
-### Day 28 (AHFT)
-- Theory: portfolio algorithms, rebalancing, transaction costs, drawdown.
-- Derivations: log-growth decomposition.
-- Practice: constant-allocation and drawdown calculations.
-- Review: risk metrics quick sheet.
+### Day 4
+- Multivariate distributions and covariance
+- MVN structure and linear transforms
+- Exercises: week3
 
-### Day 29 (AHFT)
-- Theory: optimal control and HJB.
-- Derivations: Bellman-to-HJB limit argument.
-- Practice: simplified control examples and boundary conditions.
-- Review: common sign mistakes list.
+### Day 5
+- Convergence concepts
+- LLN
+- Exercises: week4 relevant pieces
+- Derivation drill: precise convergence definitions
 
-### Day 30 (AHFT)
-- Theory: microstructure + optimal execution + TWAP benchmark + market making overview.
-- Derivations: liquidation HJB under linear impact.
-- Practice: compute optimal speed and interpret economics.
-- Mini-mock 10: full AHFT long-form question.
+### Day 6
+- CLT and standardization
+- Asymptotic intuition
+- Exercises: week5 style
+- Timed mini-test
 
----
+### Day 7
+- Point estimation and confidence intervals
+- Exercises: week8 set
+- Build CI formula card
 
-## Phase IV - Integration + Mock Exams (Days 31-35)
+### Day 8
+- MLE derivation workflow
+- Exercises: week9 MLE tasks
+- Derivation drill: score and Hessian checks
 
-### Day 31
-- Mixed mock paper A (FSI-heavy) timed.
-- Detailed post-mortem and rewrite of weak derivations.
+### Day 9
+- Fisher information
+- Asymptotic normality
+- Delta method
+- Exercises: week10
 
-### Day 32
-- Mixed mock paper B (BIC-heavy) timed.
-- Focus on posterior and MCMC question speed.
-
-### Day 33
-- Mixed mock paper C (AHFT-heavy) timed.
-- Focus on control/PDE derivation clarity.
-
-### Day 34
-- Targeted repair day:
-  - weakest 3 topics,
-  - 2 derivations each from memory,
-  - 20 short conceptual checks.
-
-### Day 35
-- Final full simulation (all modules integrated if format allows).
-- Evening: light formula revision only, no heavy new content.
+### Day 10
+- Hypothesis testing (NP, LRT, GLRT)
+- Exercises: week11
+- Timed mini-test and post-mortem
 
 ---
 
-## 3) Daily time template (recommended)
+## Phase B: Bayesian mastery (Days 11-20)
 
-Use this as a high-performance but sustainable default:
-- 90 min theory build
+### Day 11
+- Bayes theorem and interpretation
+- Prior-likelihood-posterior cycle
+- Problem sheet chapter 1
+
+### Day 12
+- Exchangeability and Bayesian philosophy
+- Conditional probability refresh via Bayesian lens
+
+### Day 13
+- Binomial-Beta conjugacy
+- Posterior summaries and credible intervals
+- Problems week2
+
+### Day 14
+- Exponential-Gamma conjugacy
+- Predictive distribution derivations
+- Week4&5 problems
+
+### Day 15
+- Normal conjugacy and complete-the-square drill
+- Prior sensitivity analysis
+
+### Day 16
+- Inverse transform sampling
+- Rejection sampling
+- Problems week3/week4
+
+### Day 17
+- Markov chains and stationarity basics
+- MCMC motivation
+
+### Day 18
+- Metropolis-Hastings design and acceptance ratio
+- Problems week8
+
+### Day 19
+- Gibbs and Metropolis-within-Gibbs
+- Problems week9/week10
+
+### Day 20
+- GP basics, data augmentation, ABC
+- Problems week11
+- Timed Bayesian mock
+
+---
+
+## Phase C: Algorithmic trading and control mastery (Days 21-27)
+
+### Day 21
+- DP and Bellman principle
+- Fibonacci/coin-change style recursion drills
+
+### Day 22
+- Quadratic variation definitions and properties
+- Path roughness intuition
+
+### Day 23
+- Pathwise calculus and Ito-style expansion
+- Derivation drill: Taylor to integral limit
+
+### Day 24
+- Self-financing portfolios and PnL pathwise form
+- Replication setup
+
+### Day 25
+- Black-Scholes PDE derivation from self-financing + QV
+- Timed derivation practice
+
+### Day 26
+- Optimal control and HJB derivation
+- Solve simple Hamiltonian optimization steps
+
+### Day 27
+- Optimal execution setup, impact, TWAP benchmark
+- Market making conceptual extension
+- Timed AHFT mock
+
+---
+
+## Phase D: Integration and final exam sharpening (Days 28-30)
+
+### Day 28
+- Full mixed mock A (timed)
+- Error decomposition: concept/algebra/strategy
+
+### Day 29
+- Full mixed mock B (timed)
+- Rewrite weak derivations from memory
+
+### Day 30
+- Light final consolidation
+- Formula sheets only
+- No new topics
+
+---
+
+## 3) Daily session template (high-performance but sustainable)
+
+- 90 min concept build
 - 90 min derivation drill
-- 90 min problem solving (timed)
-- 45 min solution comparison and error coding
-- 30 min recall (no notes)
+- 90 min timed problems
+- 45 min review against solutions
+- 30 min mistake-bank revision
 
-Total focused time: ~6 hours.
+Total focused: about 6 hours.
 
-If your schedule is tighter, cut proportionally but preserve **daily retrieval** and **timed practice**.
-
----
-
-## 4) Weekly structure add-ons
-
-- **1 rest/light day per 7 days** (only 60-90 min light recall).
-- **2 mini-mocks per week minimum**.
-- **End-of-week synthesis note**:
-  - 1-page formula summary,
-  - 1-page mistakes summary,
-  - 1-page "exam heuristics" summary.
+If time-limited, preserve proportions and never remove retrieval/review.
 
 ---
 
-## 5) Performance rules for top-rank output
-
-1. Never read passively: always derive/write/solve.
-2. Convert every mistake into a reusable rule.
-3. For every formula, know:
-   - assumptions,
-   - derivation route,
-   - failure mode.
-4. Practice full solutions with exposition quality (examiner-readable).
-5. Track speed explicitly (minutes per question type).
-
----
-
-## 6) Mock-test blueprint
+## 4) Mock-test protocol
 
 For each mock:
-- Simulate real constraints (timer, no interruptions).
-- Mark by rubric:
-  - mathematical correctness,
-  - completeness of derivation,
-  - interpretation quality,
-  - time discipline.
-- Post-mortem categories:
-  - concept gap,
-  - algebra slip,
-  - notation sloppiness,
-  - strategic time error.
+1. strict timer,
+2. no notes,
+3. full written solutions,
+4. score rubric:
+   - correctness,
+   - completeness,
+   - clarity,
+   - timing.
+
+Post-mortem tags:
+- Concept gap
+- Derivation gap
+- Calculation error
+- Time management error
+
+Each error must have a correction rule.
 
 ---
 
-## 7) Final week micro-checklist
+## 5) Last-week non-negotiables
 
-- [ ] Can derive Bayes theorem and all key conjugate posteriors quickly.
-- [ ] Can derive MLE asymptotics + delta method CI without notes.
-- [ ] Can derive Bellman recursion and HJB skeleton from first principles.
-- [ ] Can explain QV/pathwise Ito and self-financing link to pricing.
-- [ ] Can design MH/Gibbs sampler and explain diagnostics.
-- [ ] Can write complete solutions with clean logic and notation under time pressure.
-
----
-
-## 8) Adapting by exam order
-
-If your exam order is known:
-- Move the nearest exam module to current day block,
-- Keep 30% daily maintenance for the other modules,
-- Last 5 days before each exam: 70% that module, 30% mixed retention.
+- Derive Bayes theorem and 3 conjugate posteriors from memory.
+- Derive MLE asymptotics + one delta-method CI from memory.
+- Derive Bellman recursion and one HJB from memory.
+- Derive self-financing -> BS PDE chain from memory.
+- Solve one full MCMC design question under time pressure.
 
 ---
 
-## 9) Output integration guide
+## 6) Rapid adaptation by exam order
 
-Use these files in tandem:
+If exam A is nearest:
+- allocate 70% time to exam A module,
+- keep 30% distributed maintenance to prevent forgetting.
+
+After exam A:
+- immediately rotate 70% emphasis to next exam module.
+
+---
+
+## 7) Final performance checklist
+
+- [ ] I can state every assumption before using a theorem.
+- [ ] I can derive key formulas without notes.
+- [ ] I can explain each formula in plain language.
+- [ ] I can solve representative questions under time pressure.
+- [ ] My error rate is trending down in the mistake bank.
+
+---
+
+## 8) Output-use workflow
+
+Use these files each day:
 - `algorithmic_trading_master.md`
 - `bayesian_inference_master.md`
 - `statistical_inference_master.md`
 
-Workflow each day:
-1. Read selected section from master note,
-2. Rewrite derivations from memory,
-3. Attempt repository questions,
-4. Validate against solutions,
-5. Log and fix errors.
+Loop:
+1. Read one section.
+2. Re-derive from memory.
+3. Solve aligned repository questions.
+4. Compare with solutions.
+5. Patch mistake bank.
 
-This loop is designed for gold-medal exam performance: deep understanding + speed + reliability under pressure.
+This loop is your exam-performance engine.

@@ -1,659 +1,791 @@
-# Algorithmic Trading & High Frequency Trading - Master Learning System
+# Algorithmic Trading and High Frequency Trading - Master Learning System (Gold Medal Track)
 
-> Module source: `Algorithmic and High Frequency Trading/4AHFT_handout.pdf` (31 pages, OCR extracted), plus topic references inside the handout to microstructure and market-making material.
-
----
-
-## Extracted Syllabus (From Repository)
-
-### A. Motivation and Positioning
-- Why algorithmic trading careers are competitive (QT/QR/QD pathways)
-- Why probability + algorithms + coding are tested repeatedly in interviews
-- Decision-making mindset for long-horizon career preparation
-
-### B. Dynamic Programming (DP), Probability, and Algorithms
-- Bellman principle
-- Bellman recursion/equation
-- Time-sequential decision problems
-- Interview-style disguised DP problems (e.g., Fibonacci recursion, frog/random-walk style hitting-time questions)
-- Coin-change combinatorics via DP recursions
-
-### C. Quadratic Variation and Pathwise Calculus
-- Time partitions and mesh size
-- Bounded variation (BV) vs unbounded variation paths
-- Left-/right-Riemann (Stieltjes) constructions
-- Quadratic variation and quadratic covariation
-- Pathwise Ito/Follmer-style calculus
-
-### D. Continuous-Time Trading
-- Portfolio definition with stock/cash positions
-- Self-financing condition
-- Pathwise PnL representation
-- Replication ideas
-- Black-Scholes PDE derivation from self-financing + quadratic variation
-
-### E. Portfolio Algorithms
-- Multi-period returns and growth factors
-- Constant allocation, rebalancing, transaction costs
-- Aggregating algorithms (Vovk-style idea)
-- Kelly-style growth approximation
-- Maximum drawdown
-
-### F. Optimal Control in Trading
-- Value function construction via Bellman principle
-- Derivation of HJB equations
-- Boundary conditions and verification ideas
-
-### G. Market Microstructure, Optimal Execution, Market Making
-- Inventory-based execution problem setup
-- Temporary price impact and execution price
-- HJB for liquidation
-- Linear-impact case and TWAP-style optimal speed
-- Market making as control problem with bid/ask posting and inventory-risk trade-off
+> Source coverage basis: `Algorithmic and High Frequency Trading/4AHFT_handout.pdf` (31 pages, OCR extracted in this repo).
+> This document teaches from zero, then builds to exam and interview level.
 
 ---
 
-# 1) FOUNDATION (FROM ZERO)
+## Complete Source Coverage Ledger (No topic skipped)
 
-## 1.1 Why this topic exists
-Algorithmic trading exists because **manual decision speed, consistency, and scale are limited**. Markets evolve in milliseconds, and profitable execution often depends on:
-1. A mathematically coherent decision rule,
-2. A robust computational implementation,
-3. Controlled risk under uncertainty and adversarial competition.
+The handout covers the following topic tree, and this master note expands every branch:
 
-This module is not just "finance facts." It is a **mathematical decision science** course combining:
-- probability,
-- optimization,
-- stochastic processes,
-- numerical/algorithmic thinking,
-- market structure.
+1. Motivation and quant career positioning
+2. DP: Probability and Algorithms
+3. Quadratic variations
+4. Pathwise calculus
+5. Continuous-time trading
+6. Portfolio algorithms
+7. Optimal control
+8. Microstructure orientation
+9. Optimal execution
+10. Market making orientation
 
-## 1.2 Real-world applications (finance-centric)
-- **Execution algorithms** for large institutional orders (minimizing impact and slippage).
-- **Portfolio rebalancing engines** under transaction costs.
-- **Market making**: continuously posting bid/ask quotes to earn spread while controlling inventory risk.
-- **Intraday risk controls**: drawdown limits, kill switches, inventory caps.
-- **Signal-to-decision pipelines**: converting noisy predictive signals into position sizing actions.
-
-## 1.3 Intuition before math
-A useful mental model:
-- You observe a state (price, inventory, spread, volatility, time remaining).
-- You choose an action (buy/sell speed, quote width, hold, rebalance).
-- Your action changes future states and future opportunities.
-
-So this is a **sequential decision problem**. The central principle:
-> If the future policy is optimal from tomorrow onward, then today's decision should optimize today payoff + optimal continuation value.
-
-That sentence is Bellman's principle in plain language.
+The examples and prompts in the handout (including Bellman principle prompts, HJB exercises, and optimal execution derivations) are integrated into worked examples and guided practice below.
 
 ---
 
-# 2) CORE THEORY
+## 1) Foundation Building (from zero level)
 
-## 2.1 Dynamic Programming and Bellman Principle
+### 1.1 Intuition first: why this subject exists
 
-Consider finite-horizon times \(t=0,1,\dots,T\). State \(X_t\), control \(a_t\in\mathcal A_t\), reward \(r_t(X_t,a_t)\), terminal payoff \(g(X_T)\).
+Financial markets are not static spreadsheets. They are dynamic systems where:
+- prices change continuously,
+- your action changes your future opportunities,
+- your counterparties react,
+- time itself is a resource.
+
+So one-shot formulas are not enough. You need **sequential decision mathematics**.
+
+Algorithmic trading exists because you must answer:
+1. What action should I take now?
+2. How does this action change my future value?
+3. What is the optimal policy over the full horizon, not just this instant?
+
+This is exactly the logic of dynamic programming and stochastic control.
+
+### 1.2 Real-world relevance (finance and data science)
+
+- **Execution desks**: liquidate large positions with minimal impact.
+- **Market making desks**: quote bid/ask while controlling inventory risk.
+- **Portfolio systems**: rebalance under transaction costs and drawdown limits.
+- **Risk engines**: compute pathwise PnL and stress outcomes.
+- **ML-to-trading bridge**: convert predictive scores into controlled position updates.
+
+### 1.3 Beginner analogy
+
+Think of a long road trip with limited fuel and uncertain traffic:
+- state = current location, fuel, time remaining,
+- action = speed and route choice,
+- objective = reach destination with minimal cost/risk.
+
+Trading is the same structure:
+- state = price, inventory, volatility, time,
+- action = trade size/speed,
+- objective = maximize risk-adjusted outcome.
+
+### 1.4 Minimal prerequisites bridge
+
+If this is your first exposure, use this sequence:
+1. probability and expectation,
+2. recursion and DP,
+3. calculus and Taylor expansion,
+4. stochastic/pathwise integral intuition,
+5. constrained optimization.
+
+We will build each piece explicitly.
+
+---
+
+## 2) Core Theory (layered explanation)
+
+### 2.1 Dynamic Programming (DP): the backbone
+
+#### Definition
+DP solves optimization problems where decisions occur over stages and future value depends on current state and action.
+
+#### Bellman's principle (plain language)
+If your total policy is optimal, then from any intermediate time onward the remaining policy must also be optimal for that subproblem.
+
+#### Formal setup (discrete-time)
+Let:
+- $X_t$ = state at time $t$,
+- $a_t$ = action,
+- $r_t(X_t,a_t)$ = immediate reward,
+- $g(X_T)$ = terminal reward.
 
 Define value function:
-\[
-V_t(x)=\sup_{a_t,\dots,a_{T-1}}\mathbb E\Big[\sum_{s=t}^{T-1} r_s(X_s,a_s)+g(X_T)\,\Big|\,X_t=x\Big].
-\]
+
+$$
+V_t(x) = \sup_{a_t,\ldots,a_{T-1}} \mathbb{E}\left[\sum_{s=t}^{T-1} r_s(X_s,a_s) + g(X_T) \mid X_t=x\right].
+$$
 
 Bellman recursion:
-\[
-V_t(x)=\sup_{a\in\mathcal A_t}\left\{r_t(x,a)+\mathbb E\big[V_{t+1}(X_{t+1})\mid X_t=x,a_t=a\big]\right\},
-\]
-with boundary \(V_T(x)=g(x)\).
 
-Why valid?
-1. Split total objective into current reward + future rewards.
-2. Conditional on current action, best possible future reward equals \(V_{t+1}(\cdot)\).
-3. Optimize over current action.
+$$
+V_t(x)=\sup_{a\in\mathcal{A}_t} \left\{r_t(x,a) + \mathbb{E}\left[V_{t+1}(X_{t+1})\mid X_t=x,a_t=a\right]\right\},
+$$
 
-This removes exponential brute force over all action sequences.
+with boundary $V_T(x)=g(x)$.
+
+#### Why this is mathematically valid (step-by-step)
+1. Split objective into current step and future steps.
+2. Conditional on current action, future optimal value is by definition $V_{t+1}$.
+3. Optimize current action.
+
+That is Bellman's principle written as an equation.
 
 ---
 
-## 2.2 Coin-change recurrence (discrete DP archetype)
+### 2.2 DP in algorithmic interview-style problems
 
-Let \(W(n,m)\): number of ways to form amount \(n\) using first \(m\) coin types \(c_1,\dots,c_m\).
+#### Example structure 1: Fibonacci
+Naive recursion:
 
-Partition solutions into two disjoint sets:
-- those using no \(c_m\): \(W(n,m-1)\),
-- those using at least one \(c_m\): remove one \(c_m\), count \(W(n-c_m,m)\).
+$$
+F(n)=F(n-1)+F(n-2)
+$$
 
-Hence recurrence:
-\[
-W(n,m)=W(n,m-1)+W(n-c_m,m),
-\]
-with boundary:
-\[
+creates repeated subproblems.
+
+DP version stores previously solved states, reducing complexity from exponential to linear.
+
+#### Example structure 2: Coin-change (appears in handout)
+Let $W(n,m)$ = number of ways to form amount $n$ with first $m$ coin types.
+
+Partition all ways into disjoint groups:
+- no use of coin $m$: $W(n,m-1)$,
+- use at least one coin $m$: remove one coin $m$ then count $W(n-c_m,m)$.
+
+Hence:
+
+$$
+W(n,m)=W(n,m-1)+W(n-c_m,m).
+$$
+
+Boundary conditions:
+
+$$
 W(0,m)=1,\quad W(n,0)=0\ (n>0),\quad W(n,m)=0\ (n<0).
-\]
+$$
 
-This directly appeared in module motivation as a DP interview skill template.
-
----
-
-## 2.3 Pathwise calculus foundations
-
-### 2.3.1 Time partitions
-A partition of \([0,T]\):
-\[
-\pi^n:0=t_0^n<t_1^n<\cdots<t_{k_n}^n=T,
-\]
-mesh \(|\pi^n|=\max_i|t_i^n-t_{i-1}^n|\to0\).
-
-### 2.3.2 Bounded variation (BV)
-Total variation:
-\[
-\mathrm{TV}(x;[0,T])=\sup_{\pi}\sum_i|x(t_i)-x(t_{i-1})|.
-\]
-If finite, \(x\) is BV. Classical Riemann-Stieltjes integrals are stable with BV integrators.
-
-### 2.3.3 Why quadratic variation matters in finance
-Empirical price paths are rough; finite variation often fails at high resolution. So define quadratic variation along \((\pi^n)\):
-\[
-[x]_t:=\lim_{n\to\infty}\sum_{t_i^n\le t}\big(x(t_i^n)-x(t_{i-1}^n)\big)^2,
-\]
-if limit exists (continuous in \(t\)).
-
-Interpretation: \([x]_t\) measures path roughness / accumulated variance-like activity.
-
-### 2.3.4 Quadratic covariation
-\[
-[x,y]_t:=\lim_{n\to\infty}\sum_{t_i^n\le t}\Delta x_i\Delta y_i.
-\]
-Polarization:
-\[
-[x,y]_t=\frac12\big([x+y]_t-[x]_t-[y]_t\big).
-\]
+This is a complete recurrence with no hidden step.
 
 ---
 
-## 2.4 Pathwise Ito/Follmer expansion
-For \(f\in C^2\), path \(x\) with finite QV:
-\[
-f(x_t)-f(x_0)=\int_0^t f'(x_{s-})\,dx_s + \frac12\int_0^t f''(x_{s-})\,d[x]_s.
-\]
+### 2.3 Why rough paths force new calculus: quadratic variation
 
-Key derivation skeleton:
-1. Taylor on each partition increment:
-   \(\Delta f \approx f'\Delta x + \tfrac12 f''(\Delta x)^2 + r\).
-2. Sum over partition.
-3. First-order term \(\to\) pathwise integral.
-4. Second-order term \(\to\) quadratic variation integral.
-5. Remainder \(\to0\) by continuity/smoothness assumptions.
+Classical Riemann-Stieltjes integration works well for bounded variation paths. But high-frequency price paths often behave too rough for this framework.
 
-This is the mathematical bridge from rough price paths to computable PnL dynamics.
+#### Time partitions
+For horizon $[0,T]$, define partition sequence
+
+$$
+\pi^n:0=t^n_0<t^n_1<\cdots<t^n_{k_n}=T,
+$$
+
+with mesh
+
+$$
+|\pi^n| = \max_i |t^n_i - t^n_{i-1}| \to 0.
+$$
+
+#### Quadratic variation definition
+A continuous path $x$ has finite quadratic variation along $(\pi^n)$ if
+
+$$
+[x]_t := \lim_{n\to\infty} \sum_{t^n_i\le t} (x(t^n_i)-x(t^n_{i-1}))^2
+$$
+
+exists for each $t$ and yields a continuous function.
+
+#### Visual explanation (diagram described)
+- **Graph A**: smooth curve. Partition increments shrink linearly; squared increments shrink faster; cumulative squared sum goes to 0.
+- **Graph B**: jagged rough path. Even tiny increments fluctuate enough that squared increments accumulate to a nonzero limit.
+
+Quadratic variation measures this roughness accumulation.
 
 ---
 
-## 2.5 Continuous-time trading and self-financing
-Let stock price \(x_t\), stock holding \(\phi_t\), cash \(\psi_t\). Portfolio value:
-\[
-V_t=\phi_t x_t+\psi_t.
-\]
+### 2.4 Quadratic covariation
 
-Self-financing means no external cash injection/withdrawal:
-\[
-dV_t=\phi_t\,dx_t,
-\]
-(in frictionless setting).
+For two paths $x,y$:
+
+$$
+[x,y]_t := \lim_{n\to\infty} \sum_{t^n_i\le t} \Delta x_i \Delta y_i.
+$$
+
+Polarization identity:
+
+$$
+[x,y]_t = \frac{1}{2}\left([x+y]_t-[x]_t-[y]_t\right).
+$$
+
+Why useful:
+- decomposes cross-interaction terms,
+- appears in multi-factor hedging and pathwise product rules.
+
+---
+
+### 2.5 Pathwise Ito/Follmer expansion
+
+For $f\in C^2$ and path $x$ with finite QV:
+
+$$
+f(x_t)-f(x_0)=\int_0^t f'(x_{s-})\,dx_s + \frac{1}{2}\int_0^t f''(x_{s-})\,d[x]_s.
+$$
+
+#### Derivation skeleton (all steps explained)
+1. Partition interval and apply second-order Taylor to each increment:
+   $$
+   \Delta f_i = f'(x_{i-1})\Delta x_i + \frac{1}{2}f''(x_{i-1})(\Delta x_i)^2 + r_i.
+   $$
+2. Sum over all intervals.
+3. First term converges to pathwise integral.
+4. Second term converges to QV integral.
+5. Remainders vanish under smoothness/modulus-of-continuity assumptions.
+
+This is the exact logic behind handout pathwise calculus pages.
+
+---
+
+### 2.6 Continuous-time trading and self-financing
+
+Define:
+- stock price $x_t$,
+- stock holding $\phi_t$,
+- cash holding $\psi_t$,
+- portfolio value $V_t=\phi_t x_t + \psi_t$.
+
+Self-financing condition:
+
+$$
+dV_t = \phi_t\,dx_t.
+$$
 
 Integrated form:
-\[
-V_t=V_0+\int_0^t \phi_s\,dx_s.
-\]
 
-Replication of terminal payoff \(H(x_T)\): find \((V_0,\phi)\) such that
-\[
-H(x_T)=V_0+\int_0^T\phi_s\,dx_s.
-\]
+$$
+V_t = V_0 + \int_0^t \phi_s\,dx_s.
+$$
 
----
+Interpretation:
+- no external cash injection,
+- all value change is due to held positions and market moves.
 
-## 2.6 Black-Scholes PDE from pathwise self-financing
-Assume candidate value function \(V(t,x)\in C^{1,2}\), and model gives
-\[
-d[x]_t=\sigma^2 x_t^2 dt.
-\]
-Apply pathwise Ito:
-\[
-dV=\partial_tV\,dt+\partial_xV\,dx+\frac12\partial_{xx}V\,d[x]_t
-=\Big(\partial_tV+\frac12\sigma^2x^2\partial_{xx}V\Big)dt+\partial_xV\,dx.
-\]
-Self-financing replication requires \(dV=\phi\,dx\). Match coefficients:
-\[
-\phi=\partial_xV,\qquad \partial_tV+\frac12\sigma^2x^2\partial_{xx}V=0.
-\]
-
-(With interest rate terms included, classical BS PDE acquires \(r x V_x-rV\).)
+If not self-financing, PnL comparisons are meaningless because external cash contaminates performance.
 
 ---
 
-## 2.7 Portfolio algorithms and growth decomposition
-For asset \(i\), period return:
-\[
-R_t^{(i)}=\frac{X_t^{(i)}-X_{t-1}^{(i)}}{X_{t-1}^{(i)}}.
-\]
-Portfolio weight vector \(\theta_t\in\Delta^m\) (simplex).
-Growth factor period \(t\):
-\[
-G_t=1+\sum_{i=1}^m \theta_t^{(i)}R_t^{(i)}.
-\]
-Terminal value:
-\[
-V_T=V_0\prod_{t=1}^T G_t,
+### 2.7 Replication and Black-Scholes PDE from pathwise logic
+
+Suppose smooth value function $V(t,x)$ and model-implied pathwise QV
+
+$$
+d[x]_t = \sigma^2 x_t^2 dt.
+$$
+
+Apply Ito expansion:
+
+$$
+dV = \partial_tV\,dt + \partial_xV\,dx + \frac{1}{2}\partial_{xx}V\,d[x]_t
+= \left(\partial_tV + \frac{1}{2}\sigma^2x^2\partial_{xx}V\right)dt + \partial_xV\,dx.
+$$
+
+For replication by self-financing strategy, require $dV=\phi\,dx$.
+Thus:
+
+- hedge ratio: $\phi = \partial_xV$,
+- PDE drift consistency:
+
+$$
+\partial_tV + \frac{1}{2}\sigma^2x^2\partial_{xx}V = 0.
+$$
+
+This is the handout's simplified Black-Scholes route.
+
+---
+
+### 2.8 Portfolio algorithms and growth decomposition
+
+For asset $i$ in period $t$:
+
+$$
+R_t^{(i)} = \frac{X_t^{(i)} - X_{t-1}^{(i)}}{X_{t-1}^{(i)}}.
+$$
+
+With allocation vector $\theta_t$ on simplex:
+
+$$
+G_t = 1 + \sum_{i=1}^m \theta_t^{(i)}R_t^{(i)},
+$$
+
+$$
+V_T = V_0\prod_{t=1}^{T} G_t,
+$$
+
+$$
+\log V_T = \log V_0 + \sum_{t=1}^{T} \log G_t.
+$$
+
+This log-additive form is crucial for regret bounds, Kelly-style approximations, and online portfolio learning.
+
+#### Maximum drawdown
+
+$$
+V_t^* = \max_{s\le t} V_s,
 \quad
-\log V_T=\log V_0+\sum_{t=1}^T \log G_t.
-\]
+D_t = V_t^* - V_t,
+\quad
+MDD_T = \max_{s\le T} D_s.
+$$
 
-This log decomposition is essential for optimization, regret bounds, and Kelly approximations.
-
-### Drawdown
-Running peak \(V_t^*=\max_{s\le t}V_s\), drawdown \(D_t=V_t^*-V_t\), max drawdown
-\[
-\mathrm{MDD}_T=\max_{s\le T}D_s.
-\]
+Drawdown captures path-risk ignored by average return.
 
 ---
 
-## 2.8 Optimal control and HJB
-Continuous-time value function (generic):
-\[
-V(t,x)=\sup_{a_{[t,T]}}\mathbb E_{t,x}\Big[\int_t^T q(s,X_s,a_s)\,ds+h(X_T)\Big].
-\]
-Suppose controlled diffusion
-\[
-dX_s=\mu(s,X_s,a_s)ds+\sigma(s,X_s,a_s)dW_s.
-\]
-Then HJB:
-\[
-\partial_tV+\sup_{a}\Big\{q(t,x,a)+\mu(t,x,a)\partial_xV+\frac12\sigma^2(t,x,a)\partial_{xx}V\Big\}=0,
-\quad V(T,x)=h(x).
-\]
+### 2.9 Optimal control and HJB
 
-This is Bellman principle in infinitesimal form.
+Generic control objective:
 
----
+$$
+V(t,x)=\sup_{a_{[t,T]}} \mathbb{E}_{t,x}\left[\int_t^T q(s,X_s,a_s)\,ds + h(X_T)\right].
+$$
 
-## 2.9 Optimal execution (inventory liquidation)
-State variables from handout: inventory \(q_t\), midprice \(x_t\), execution speed \(a_t\), execution price \(z_t\), cash \(y_t\).
+If state follows
 
-Inventory dynamics for liquidation:
-\[
-dq_t=-a_tdt,\qquad q_T=0.
-\]
+$$
+dX_s = \mu(s,X_s,a_s)ds + \sigma(s,X_s,a_s)dW_s,
+$$
 
-Temporary impact model in handout form:
-\[
-z_t=x_t-\frac A2-f(a_t).
-\]
+HJB equation is
 
-Execution revenue increment roughly \(z_t a_tdt\). Ignoring drift in \(x\), objective reduces to maximizing expected liquidation proceeds minus impact costs.
+$$
+\partial_tV + \sup_a\left\{ q(t,x,a) + \mu(t,x,a)\partial_xV + \frac{1}{2}\sigma^2(t,x,a)\partial_{xx}V \right\}=0,
+$$
 
-For linear impact \(f(a)=\kappa a\), one obtains quadratic control penalty in HJB; optimal control becomes linear in costate gradient (or in inventory under quadratic ansatz), yielding constant-rate liquidation under simplified assumptions:
-\[
-a_t^*=\frac{q_t}{T-t},
-\]
-which gives TWAP schedule for initial problem:
-\[
-a_t^*=\frac{q_0}{T}.
-\]
+with terminal condition
 
-This exact conclusion appears in the handout's final optimal execution pages.
+$$
+V(T,x)=h(x).
+$$
+
+This is Bellman recursion in infinitesimal time.
 
 ---
 
-# 3) WORKED EXAMPLES (BASIC \(\to\) EXAM LEVEL)
+### 2.10 Optimal execution from handout
 
-## Example 1 - Dice game with one optional reroll
-A fair die payoff equals shown face. Player may reroll once after seeing first outcome.
+State/control definitions in handout notation:
+- inventory $q_t$,
+- speed $a_t$,
+- mid-price $x_t$,
+- execution price $z_t$,
+- cash $y_t$.
 
-Optimal policy:
-- Keep first roll if \(x\ge c\) threshold,
-- Reroll otherwise.
+Inventory liquidation:
 
-Expected reroll value:
-\[
-\mathbb E[D]=\frac{1+2+3+4+5+6}{6}=3.5.
-\]
-Hence rational threshold is keep when \(x\ge4\), reroll for \(1,2,3\).
+$$
+dq_t=-a_tdt,
+\quad q_T=0.
+$$
 
-Fair game value:
-\[
-V=\frac16(3.5+3.5+3.5+4+5+6)=\frac{25.5}{6}=4.25.
-\]
-So fair entry fee is 4.25.
+Temporary impact model:
 
-**Why this matters:** first Bellman-style stopping/continuation decision.
+$$
+z_t = x_t - A/2 - f(a_t).
+$$
 
----
+PnL over $[t,T]$:
 
-## Example 2 - Fibonacci recursion and subproblems
-Naive recursion:
-\[
-F(n)=F(n-1)+F(n-2),
-\]
-recomputes same states exponentially many times.
+$$
+PnL_{t,T}=\int_t^T z_s a_s ds
+=\int_t^T\left(x_s - A/2 - f(a_s)\right)a_s ds.
+$$
 
-DP fix (bottom-up):
-\[
-F_0=0,\ F_1=1,\ F_k=F_{k-1}+F_{k-2}.
-\]
-Complexity drops from \(O(\varphi^n)\) to \(O(n)\), memory \(O(1)\) with rolling update.
+For linear impact $f(a)=\kappa a$, HJB Hamiltonian becomes quadratic in $a$, giving closed-form first-order condition and (under simplified assumptions) constant-rate liquidation:
 
-Interview lesson from handout: detect repeated subproblems early.
+$$
+a_t^*=\frac{q_0}{T}
+$$
+
+(TWAP), exactly highlighted in the handout.
 
 ---
 
-## Example 3 - Coin change (handout parameters)
-Amount \(n=100\), coins \(\{1,2,5,10\}\). Using recurrence in Section 2.2 yields
-\[
+### 2.11 Market making orientation
+
+The handout introduces market making as a related optimal-control problem:
+- controls: bid/ask quote levels and sizes,
+- objective: capture spread,
+- constraints: inventory risk and adverse selection.
+
+So optimal execution and market making are two variants of controlled trading under microstructure frictions.
+
+---
+
+## 3) Worked Examples (VERY IMPORTANT)
+
+### Example 1 (basic): optional reroll dice game
+
+A fair die pays face value. Player can reroll once after seeing first outcome.
+
+Step 1: continuation value (if reroll):
+
+$$
+\mathbb E[D] = \frac{1+2+3+4+5+6}{6}=3.5.
+$$
+
+Step 2: optimal decision rule:
+- keep if observed $x\ge 4$,
+- reroll if $x\in\{1,2,3\}$.
+
+Step 3: fair game value:
+
+$$
+V=\frac{1}{6}(3.5+3.5+3.5+4+5+6)=4.25.
+$$
+
+Reasoning: Bellman stop/continue decomposition.
+
+---
+
+### Example 2 (basic-intermediate): coin change recurrence and computation
+
+Take coins $\{1,2,5,10\}$ and amount 100.
+
+State: $W(n,m)$.
+Recurrence and boundaries from Section 2.2.
+
+Bottom-up tabulation gives:
+
+$$
 W(100,4)=2156.
-\]
+$$
 
-Check logic:
-- recurrence enforces exact decomposition,
-- no over-count because ordering is fixed by coin-type index.
-
----
-
-## Example 4 - Pathwise Ito on geometric Brownian form
-Suppose
-\[
-B_t=\mu t+\sigma W_t,
-\quad S_t=S_0\exp\Big(B_t-\frac12\sigma^2 t\Big).
-\]
-Take \(f(t,b)=S_0\exp(b-\frac12\sigma^2 t)\).
-Then pathwise/Ito calculus gives
-\[
-dS_t=S_t\,dB_t=S_t(\mu dt+\sigma dW_t).
-\]
-Quadratic variation:
-\[
-[S]_t=\int_0^t\sigma^2 S_u^2 du.
-\]
+Why this is exam-relevant:
+- tests state design,
+- tests recursion correctness,
+- tests boundary logic.
 
 ---
 
-## Example 5 - Self-financing replication identity
-Given smooth \(V(t,x)\), choose \(\phi_t=\partial_xV(t,x_t)\).
+### Example 3 (intermediate): smooth path implies zero QV
+
+Let $x\in C^1([0,T])$.
+By mean-value theorem, for each increment:
+
+$$
+\Delta x_i = x'(\xi_i)\Delta t_i.
+$$
+
 Then
-\[
-d\Big(V_t-\int_0^t\phi_sdx_s\Big)=\Big(\partial_tV+\frac12\sigma^2x_t^2\partial_{xx}V\Big)dt.
-\]
-If PDE term is zero, bracket process is constant, so
-\[
-V_T=V_0+\int_0^T\phi_sdx_s,
-\]
-which is exact replication.
+
+$$
+\sum_i (\Delta x_i)^2 \le \|x'\|_\infty^2\sum_i (\Delta t_i)^2
+\le \|x'\|_\infty^2 |\pi^n| \sum_i\Delta t_i
+=\|x'\|_\infty^2 |\pi^n|T \to 0.
+$$
+
+Hence $[x]_t=0$.
 
 ---
 
-## Example 6 - Optimal liquidation with linear impact
-Setup (simplified from handout):
-\[
-dq_t=-a_tdt,\ q_T=0,
-\quad dx_t=\sigma dW_t,
-\quad z_t=x_t-\kappa a_t.
-\]
-Objective:
-\[
-\max_a\ \mathbb E\int_0^T z_ta_tdt.
-\]
-Substitute \(z_t\):
-\[
-\max_a\ \mathbb E\int_0^T (x_ta_t-\kappa a_t^2)dt.
-\]
-HJB yields optimizer of form
-\[
-a_t^*=\frac{1}{2\kappa}(x_t-\partial_qV).
-\]
-Under standard quadratic ansatz in \(q\), \(x\)-dependence drops in expectation and policy becomes deterministic linear schedule; with terminal inventory hard constraint, solution reduces to constant speed TWAP:
-\[
-a_t^*=q_0/T,
-\quad q_t=q_0(1-t/T).
-\]
+### Example 4 (intermediate): derive hedging ratio from PDE matching
+
+From Ito:
+
+$$
+dV = \left(V_t + \frac{1}{2}\sigma^2x^2V_{xx}\right)dt + V_xdx.
+$$
+
+Self-financing target $dV=\phi dx$ gives
+
+$$
+\phi=V_x,
+$$
+
+and
+
+$$
+V_t + \frac{1}{2}\sigma^2x^2V_{xx}=0.
+$$
+
+Interpretation: hedge is local sensitivity; PDE enforces dynamic consistency.
 
 ---
 
-# 4) GUIDED PRACTICE (FROM REPO QUESTIONS)
+### Example 5 (advanced): execution HJB first-order condition
 
-## 4.1 Practice Set A - DP and Bellman
+Assume Hamiltonian term:
 
-### Q(A1) Derive Bellman recursion from finite-horizon objective.
-**Solution outline**
-1. Split objective at first step.
-2. Condition on first action and next state.
-3. Recognize future optimal term as \(V_{t+1}\).
-4. Maximize over first action.
+$$
+\mathcal{H}(a)=a(x-A/2)-\kappa a^2-aV_q.
+$$
 
-### Q(A2) Coin-change recurrence for \(W(n,m)\).
-**Solution**
-Use include/exclude last coin type argument; produce
-\(W(n,m)=W(n,m-1)+W(n-c_m,m)\), with boundaries in Section 2.2.
+Differentiate:
 
-### Q(A3) Why naive Fibonacci recursion is poor in interview coding?
-**Answer**
-Overlapping subproblems create exponential time; use memoization/tabulation.
+$$
+\frac{d\mathcal{H}}{da}=x-A/2-2\kappa a-V_q.
+$$
 
-**Common mistakes**
-- Missing base cases,
-- Double-counting permutations in coin-change,
-- Using recursion without caching.
+FOC gives
 
-**Examiner expectations**
-- Clear state definition,
-- Correct recurrence,
-- Boundary conditions explicitly stated.
+$$
+a^*=\frac{x-A/2-V_q}{2\kappa}.
+$$
+
+Second derivative $-2\kappa<0$ confirms maximum.
+
+This is the standard control step hidden inside many optimal execution exam questions.
 
 ---
 
-## 4.2 Practice Set B - Quadratic variation and pathwise integrals
+## 4) Guided Practice
 
-### Q(B1) Define finite quadratic variation along partitions.
-Need all elements:
+> This section maps directly to handout prompts and examples. For each item, full reasoning path and grading expectations are included.
+
+### 4.1 DP and algorithmic reasoning
+
+#### GP-1: Show Bellman principle on finite horizon
+
+Task:
+- start with full objective,
+- split at one step,
+- derive recursion.
+
+Solution steps:
+1. Write $V_t$ definition.
+2. Expand sum as current reward + future sum.
+3. Condition on first action.
+4. Identify continuation as $V_{t+1}$.
+5. Apply supremum.
+
+Common mistakes:
+- forgetting conditioning variable,
+- omitting terminal condition.
+
+Examiner expects:
+- clean notation,
+- explicit boundary $V_T$.
+
+#### GP-2: Coin-change recurrence proof
+
+Task:
+Prove $W(n,m)=W(n,m-1)+W(n-c_m,m)$.
+
+Solution:
+- partition feasible set into no-$c_m$ and at-least-one-$c_m$.
+- prove disjointness and completeness.
+
+Common mistake:
+- double counting combinations by order.
+
+---
+
+### 4.2 Quadratic variation and pathwise calculus
+
+#### GP-3: Define finite QV precisely
+
+Must include:
 - partition sequence,
-- squared increment sum,
-- pointwise/uniform convergence to continuous \([x]_t\).
+- mesh condition,
+- pointwise (or uniform where relevant) convergence.
 
-### Q(B2) Explain why BV assumptions fail for realistic high-frequency prices.
-Roughness at micro time scales; variation blows up while quadratic variation remains finite and informative.
+#### GP-4: Prove polarization identity
 
-### Q(B3) Derive integration-by-parts identity when \(x\in D\), \(y\in BV\).
-\[
-\int x\,dy=x_ty_t-x_0y_0-\int y\,dx.
-\]
-(plus jump terms in cadlag generality where applicable).
+Use:
 
-**Common mistakes**
-- Confusing total variation with quadratic variation,
-- Forgetting partition dependence in definitions,
-- Dropping regularity assumptions in Ito expansion.
+$$
+(\Delta(x+y))^2=(\Delta x)^2+(\Delta y)^2+2\Delta x\Delta y.
+$$
 
----
+Sum, pass to limit, rearrange.
 
-## 4.3 Practice Set C - Continuous-time trading and PDEs
+#### GP-5: Derive pathwise Ito expansion skeleton
 
-### Q(C1) What is self-financing? Give differential and integral forms.
-Differential: \(dV_t=\phi_tdx_t\). Integral: \(V_t=V_0+\int_0^t\phi_sdx_s\).
+- second-order Taylor on each increment,
+- sum terms,
+- identify integral limits.
 
-### Q(C2) Derive Black-Scholes-type PDE in frictionless, zero-rate setup.
-Use Ito + matching with self-financing; final PDE:
-\[
-\partial_tV+\frac12\sigma^2x^2\partial_{xx}V=0.
-\]
-
-### Q(C3) Explain economic meaning of \(\phi_t=V_x\).
-It is hedge ratio (local sensitivity of portfolio value to underlying price).
-
-**Common mistakes**
-- Sign errors when matching \(dt\) and \(dx\) terms,
-- Writing BS PDE without stating modelling assumptions,
-- Treating \(x_t\) as BV when using Ito terms.
+Common mistakes:
+- skipping remainder control argument,
+- mixing classical stochastic Ito assumptions with pathwise setup.
 
 ---
 
-## 4.4 Practice Set D - Optimal execution from handout
+### 4.3 Continuous-time trading and replication
 
-### Q(D1) Setup liquidation control problem from primitives.
-State: \((x_t,q_t,y_t)\). Control: \(a_t\). Constraint: \(q_T=0\).
+#### GP-6: Self-financing verification
+Given candidate $(\phi,\psi)$, show that all value change is from $\phi dx$ and derive integral form.
 
-### Q(D2) Derive PnL with temporary impact.
-\[
-\text{PnL}_{t,T}=\int_t^T\big(x_s-A/2-f(a_s)\big)a_sds.
-\]
+#### GP-7: Replication equation
+Solve for $(V_0,\phi)$ in
 
-### Q(D3) Derive HJB and first-order condition for optimal \(a\).
-If Hamiltonian includes \(-\kappa a^2-aV_q\), FOC gives
-\[
-a^*=\frac{-V_q}{2\kappa}
-\]
-(up to sign convention for \(q\)-dynamics).
+$$
+H(x_T)=V_0+\int_0^T \phi_s dx_s.
+$$
 
-### Q(D4) Show TWAP for linear-impact, no-drift benchmark.
-Solve resulting Riccati/ODE under terminal inventory constraint; get constant speed.
+Explain why replication is pathwise identity, not average equality.
 
-### Q(D5) Market making conceptual extension.
-Control is bid/ask quote placement + sizes, objective balances spread capture vs inventory risk + adverse selection.
+#### GP-8: Derive simplified BS PDE
+Follow coefficient matching step-by-step.
 
-**Examiner expectations**
-- Correct state/control specification,
-- Correct sign in inventory ODE,
-- Boundary condition at \(T\),
-- Interpretation of policy, not only formula.
+Examiner expectations:
+- assumptions listed before derivation,
+- hedge ratio interpretation included.
 
 ---
 
-# 5) ADVANCED INSIGHTS
+### 4.4 Optimal control and HJB practice (handout Q1-Q5 style)
 
-## 5.1 Intuition hacks
-1. **Bellman = local-to-global optimality glue.**
-2. **Quadratic variation = roughness currency** for finance paths.
-3. **Self-financing = accounting identity + admissibility constraint**.
-4. **HJB = Bellman at infinitesimal horizon**.
-5. **Execution control = inventory-risk-speed trade-off**.
+#### GP-9: Bellman to HJB limit derivation
+- write one-step Bellman over $[t,t+h]$,
+- apply Ito to continuation,
+- divide by $h$ and pass $h\downarrow0$.
 
-## 5.2 Cross-topic connections
-- DP (discrete) \(\leftrightarrow\) HJB (continuous).
-- Pathwise Ito \(\to\) pricing PDE \(\to\) hedging policy.
-- Portfolio growth decomposition \(\to\) drawdown risk constraints.
-- Optimal execution and market making are both stochastic control under microstructure frictions.
+#### GP-10: Solve simple Hamiltonian maximization
+Given specific $q(t,x,a)$ and $\sigma(t,a)$, compute optimizer $a^*(t,x)$.
 
-## 5.3 Interview-level understanding
-Be able to explain, quickly and clearly:
-- Why naive recursion fails and DP fixes it.
-- Why standard Riemann calculus is insufficient for rough price paths.
-- Why \(V_x\) is hedge ratio.
-- Why constant-speed liquidation can be optimal in linear-impact benchmark.
-- Which assumptions break first in real markets (nonlinear impact, drift, alpha decay, queue priority, latency).
+#### GP-11: Include drift extension
+For
 
----
+$$
+dx_t=\mu(t,x_t,a_t)dt+\sigma(t,x_t,a_t)dW_t,
+$$
 
-# 6) EXAM STRATEGY
+show HJB acquires term $\mu V_x$.
 
-## 6.1 Topic ranking (highest to lower expected payoff)
-1. **DP/Bellman/HJB derivation pipeline**
-2. **Self-financing + Black-Scholes PDE derivation**
-3. **Quadratic variation and pathwise Ito formula**
-4. **Optimal execution setup and TWAP benchmark**
-5. **Portfolio growth, rebalancing, drawdown**
-6. **Market making conceptual framework**
-
-## 6.2 Typical question patterns
-- "State and prove/derive" (Bellman recursion, HJB skeleton, PDE from Ito).
-- "Interpretation" (economic meaning of terms/controls).
-- "Compute under simplified assumptions" (constant allocation, linear impact).
-- "Critique assumptions" (where model realism breaks).
-
-## 6.3 Time allocation blueprint (per 100-mark paper)
-- 10%: scan and ranking by confidence.
-- 60%: high-confidence derivation-heavy questions first.
-- 20%: medium questions with partial-credit structure.
-- 10%: final pass for notation, sign checks, boundary conditions.
-
-## 6.4 High-frequency mistakes to avoid
-- Missing terminal/boundary conditions.
-- Sign mistakes in inventory dynamics.
-- Writing formulas without assumptions.
-- Ignoring admissibility constraints on controls.
-- Conflating expected PnL and almost-sure pathwise identities.
+Common mistakes:
+- sign errors in control term,
+- not enforcing terminal condition,
+- not checking second-order condition for maximum.
 
 ---
 
-# 7) SUMMARY SHEETS
+### 4.5 Optimal execution and market making practice
 
-## 7.1 Formula sheet
+#### GP-12: Formulate liquidation objective
+State all variables and constraints clearly.
 
-### Bellman / DP
-\[
-V_t(x)=\sup_a\{r_t(x,a)+\mathbb E[V_{t+1}(X_{t+1})|X_t=x,a]\},\quad V_T=g.
-\]
+#### GP-13: Derive impacted PnL
+Substitute execution price model and simplify integral expression.
 
-### Continuous-time HJB
-\[
-\partial_tV+\sup_a\{q+\mu V_x+\tfrac12\sigma^2V_{xx}\}=0,\quad V(T,x)=h(x).
-\]
+#### GP-14: Derive FOC and TWAP benchmark
+Show how linear-impact simplification leads to constant speed under benchmark assumptions.
 
-### Quadratic variation
-\[
-[x]_t=\lim_{n\to\infty}\sum_{t_i^n\le t}(\Delta x_i)^2.
-\]
+#### GP-15: Market making conceptual derivation
+Describe objective decomposition:
+- spread capture term,
+- inventory penalty term,
+- adverse-selection risk term.
 
-### Pathwise Ito/Follmer
-\[
+Examiner expects:
+- economic interpretation alongside PDE/control equations.
+
+---
+
+## 5) Advanced Insights
+
+### 5.1 Intuition hacks
+1. Value function is a compressed summary of all future choices.
+2. QV is to rough paths what derivative is to smooth paths.
+3. Self-financing is accounting law, not optional modeling style.
+4. HJB is Bellman recursion in differential form.
+5. Execution optimization is inventory-time-impact geometry.
+
+### 5.2 Cross-subject connections
+- Statistical inference gives parameter estimation tools for impact/volatility calibration.
+- Bayesian methods provide uncertainty-aware control updates.
+- Algorithmic control consumes both inference and market microstructure.
+
+### 5.3 Practical shortcuts
+- If Hamiltonian is quadratic in $a$, optimize by complete-square/FOC quickly.
+- In PDE derivations, audit units and signs to catch algebra errors.
+- In recursion problems, define state before writing equations.
+
+---
+
+## 6) Exam Strategy Section
+
+### 6.1 Most important topics
+1. Bellman principle and recursion derivation
+2. Pathwise Ito + quadratic variation definitions
+3. Self-financing and BS PDE derivation
+4. HJB setup and control optimizer derivation
+5. Optimal execution with impact and TWAP benchmark
+6. Drawdown and portfolio-growth decomposition
+
+### 6.2 Question patterns
+- Derive + interpret
+- Formulate state-control-value problem
+- Prove identity from definitions
+- Discuss assumptions and practical limitations
+
+### 6.3 Time management strategy
+- First 10%: scan, rank by confidence.
+- Next 55%: derivation-heavy questions first.
+- Next 25%: medium confidence questions with partial-credit structure.
+- Final 10%: notation/sign/boundary-condition check.
+
+### 6.4 Common mistakes and how to avoid
+
+1. Missing terminal conditions
+   - fix: always write boundary condition before solving recursion/PDE.
+2. Sign errors in inventory dynamics
+   - fix: for liquidation, lock in $dq_t=-a_tdt$.
+3. Formula dumping without assumptions
+   - fix: state model assumptions explicitly.
+4. No economic interpretation
+   - fix: one sentence after each derivation: what does the term mean?
+
+---
+
+## 7) Summary Sheets
+
+### 7.1 Formula sheet
+
+#### Bellman recursion
+$$
+V_t(x)=\sup_a\{r_t(x,a)+\mathbb{E}[V_{t+1}(X_{t+1})\mid X_t=x,a_t=a]\},\quad V_T=g.
+$$
+
+#### Quadratic variation
+$$
+[x]_t=\lim_{n\to\infty}\sum_{t^n_i\le t}(\Delta x_i)^2.
+$$
+
+#### Pathwise Ito/Follmer
+$$
 f(x_t)-f(x_0)=\int_0^t f'(x_{s-})dx_s+\frac12\int_0^t f''(x_{s-})d[x]_s.
-\]
+$$
 
-### Self-financing
-\[
+#### Self-financing
+$$
 dV_t=\phi_tdx_t,
 \quad
 V_t=V_0+\int_0^t\phi_sdx_s.
-\]
+$$
 
-### Zero-rate Black-Scholes PDE form
-\[
-\partial_tV+\frac12\sigma^2x^2V_{xx}=0,
+#### Simplified BS-type PDE
+$$
+V_t+\frac12\sigma^2x^2V_{xx}=0,
 \quad
 \phi=V_x.
-\]
+$$
 
-### Drawdown
-\[
+#### Drawdown
+$$
 V_t^*=\max_{s\le t}V_s,
 \quad
 D_t=V_t^*-V_t,
 \quad
-\mathrm{MDD}_T=\max_{t\le T}D_t.
-\]
+MDD_T=\max_{s\le T}D_s.
+$$
 
-### Execution benchmark
-\[
+#### Execution model
+$$
 dq_t=-a_tdt,
-\quad
-z_t=x_t-A/2-f(a_t),
-\quad
-a_t^{\text{TWAP}}=q_0/T\ \text{(linear-impact benchmark)}.
-\]
+\quad z_t=x_t-A/2-f(a_t),
+\quad PnL_{t,T}=\int_t^T z_sa_s ds.
+$$
 
-## 7.2 Ultra-quick revision notes
-- Bellman principle is the backbone of both DP and HJB.
-- Quadratic variation enables stochastic/pathwise calculus on rough price paths.
-- Self-financing is the accounting law behind replication.
-- HJB gives optimal control; boundary conditions determine uniqueness.
-- In execution, the core trade-off is impact cost now vs risk of waiting.
+### 7.2 Key concepts sheet
 
-## 7.3 Last-24-hours checklist
-- Can you derive Bellman and HJB from first principles?
-- Can you derive BS PDE from Ito + self-financing?
-- Can you define QV and explain why it matters in finance?
-- Can you set up and solve linear-impact liquidation to TWAP?
-- Can you state all assumptions before using formulas?
+- Sequential optimization requires value functions.
+- Rough paths require quadratic variation machinery.
+- Trading PnL requires self-financing discipline.
+- Control synthesis requires HJB + boundary conditions.
+- Microstructure friction turns naive trading into constrained optimization.
+
+### 7.3 Last-day revision sheet
+
+1. Re-derive Bellman recursion from definition in 10 minutes.
+2. Re-derive simplified BS PDE in 15 minutes.
+3. Write full optimal execution setup from memory in 10 minutes.
+4. Solve one Hamiltonian optimizer question in 10 minutes.
+5. Memorize top 15 formulas with assumptions.
 
 ---
 
 ## Final note
-This master file is designed to be self-contained and exam-focused. Use it with the roadmap and the Bayesian/statistical master files to build full-stack quant reasoning from probability foundations to market microstructure control.
+This master document is designed to be self-sufficient for first-time learners and strong enough for top-rank exam performance when combined with timed problem-solving discipline.
